@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Embark on a celestial journey with Cosmic Nebula Match, an interactive and beautiful memory card puzzle game built with pure HTML, CSS, and JS. Test your memory skills across galaxies!">
+    <title>Cosmic Nebula Match - Memory Card Puzzle Game</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Canvas for Floating Stars and Particles -->
+    <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+    
+    <!-- Canvas for Celebrations & Interactive Feedback Effects -->
+    <canvas id="effects-canvas" aria-hidden="true"></canvas>
+
+    <div class="app-container">
+        <!-- Header / Stats Dashboard -->
+        <header class="game-header glass-panel">
+            <div class="brand">
+                <span class="cosmic-icon">🪐</span>
+                <h1>NEBULA MATCH</h1>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-box" id="stat-time">
+                    <span class="stat-label">TIME</span>
+                    <span class="stat-value">00:00</span>
+                </div>
+                <div class="stat-box" id="stat-moves">
+                    <span class="stat-label">MOVES</span>
+                    <span class="stat-value">0</span>
+                </div>
+                <div class="stat-box" id="stat-combo">
+                    <span class="stat-label">COMBO</span>
+                    <span class="stat-value" id="combo-multiplier">1.0x</span>
+                    <div class="combo-bar-container">
+                        <div class="combo-bar" id="combo-timer-bar"></div>
+                    </div>
+                </div>
+                <div class="stat-box" id="stat-score">
+                    <span class="stat-label">SCORE</span>
+                    <span class="stat-value">0</span>
+                </div>
+                <div class="stat-box" id="stat-best">
+                    <span class="stat-label">BEST</span>
+                    <span class="stat-value">--</span>
+                </div>
+            </div>
+
+            <div class="control-buttons">
+                <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+                    <span class="icon">🔊</span>
+                </button>
+                <button id="btn-difficulty" class="text-btn" title="Change Difficulty">
+                    Difficulty: <span id="current-diff-display">Easy</span>
+                </button>
+                <button id="btn-reset" class="text-btn action-btn" title="Reset Game">
+                    Restart
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main class="game-main">
+            <div class="board-container">
+                <!-- Card Grid will be generated dynamically -->
+                <div id="game-grid" class="game-grid grid-easy" role="grid" aria-label="Memory Card Board"></div>
+            </div>
+        </main>
+        
+        <footer class="game-footer">
+            <p>Match pairs of cosmic symbols. Maintain matching streaks to boost your multiplier!</p>
+        </footer>
+    </div>
+
+    <!-- MODAL: Welcome & Difficulty Setup -->
+    <div id="welcome-modal" class="modal-overlay active" role="dialog" aria-labelledby="welcome-title">
+        <div class="modal-content glass-panel animated-glow">
+            <span class="modal-badge">🌌 Nebula Puzzle</span>
+            <h2 id="welcome-title">Cosmic Nebula Match</h2>
+            <p class="modal-desc">Test your memory in the depths of space. Flip cards to reveal cosmic anomalies and match them to clear the nebula grid.</p>
+            
+            <div class="difficulty-selection">
+                <h3>Select Galaxy Density</h3>
+                <div class="difficulty-options">
+                    <button class="diff-option active" data-difficulty="easy">
+                        <span class="diff-icon">🪐</span>
+                        <span class="diff-title">Easy Grid</span>
+                        <span class="diff-desc">4 × 4 Grid (8 Pairs)</span>
+                    </button>
+                    <button class="diff-option" data-difficulty="medium">
+                        <span class="diff-icon">🚀</span>
+                        <span class="diff-title">Medium Grid</span>
+                        <span class="diff-desc">6 × 4 Grid (12 Pairs)</span>
+                    </button>
+                    <button class="diff-option" data-difficulty="hard">
+                        <span class="diff-icon">👾</span>
+                        <span class="diff-title">Hard Grid</span>
+                        <span class="diff-desc">6 × 6 Grid (18 Pairs)</span>
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-start-game" class="primary-btn pulse-glow">
+                Launch Mission
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Victory Screen -->
+    <div id="victory-modal" class="modal-overlay" role="dialog" aria-labelledby="victory-title">
+        <div class="modal-content glass-panel animated-glow">
+            <div class="victory-emoji-float">🏆</div>
+            <h2 id="victory-title">Grid Cleared!</h2>
+            <p class="victory-subtitle">You have successfully navigated through the nebula anomalies!</p>
+            
+            <div class="rank-container">
+                <span class="rank-label">Rank Achieved</span>
+                <span id="victory-rank" class="rank-value">S</span>
+            </div>
+
+            <div class="victory-stats-grid">
+                <div class="v-stat-box">
+                    <span class="v-stat-label">Final Score</span>
+                    <span id="v-score" class="v-stat-value">0</span>
+                </div>
+                <div class="v-stat-box">
+                    <span class="v-stat-label">Time Taken</span>
+                    <span id="v-time" class="v-stat-value">00:00</span>
+                </div>
+                <div class="v-stat-box">
+                    <span class="v-stat-label">Total Moves</span>
+                    <span id="v-moves" class="v-stat-value">0</span>
+                </div>
+                <div class="v-stat-box">
+                    <span class="v-stat-label">Best Combo</span>
+                    <span id="v-combo" class="v-stat-value">1.0x</span>
+                </div>
+            </div>
+
+            <div class="highscore-alert hidden" id="highscore-banner">
+                🌟 New Galactic Record! 🌟
+            </div>
+
+            <div class="victory-actions">
+                <button id="btn-victory-restart" class="primary-btn">
+                    Play Again
+                </button>
+                <button id="btn-victory-change-diff" class="secondary-btn">
+                    Change Difficulty
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Script -->
+    <script src="script.js"></script>
+</body>
+</html>
